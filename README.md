@@ -14,6 +14,11 @@
 | [`pipeline/`](pipeline) | Your own private sales board, from prospect to live client, with each stage's checklist already written. |
 | [`roi-proposal/`](roi-proposal) | A discovery-call tool. Fill it in with the owner using their own numbers to show the work they're losing, then copy the follow-up email it writes. |
 
+## Portfolio demos
+
+- **[Domain RAG benchmark](domain-rag/README.md#reproduce-the-offline-benchmark):** a labeled 34-case retrieval benchmark with a CI regression gate and latency reporting.
+- **[Freight Exception Desk](freight-exception-desk/):** a synthetic, offline driver-update workflow with human review, replay handling and an audit trail. No live messages are sent.
+
 ## Try it locally
 
 ```bash

@@ -50,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     p_eval.add_argument("dataset", type=Path)
     p_eval.add_argument("-k", type=int, default=6)
     p_eval.add_argument("--answers", action="store_true", help="also grade Claude's answers (costs money)")
+    p_eval.add_argument("--min-hit-rate", type=float, help="fail if hit@k falls below this threshold (0 to 1)")
     p_eval.add_argument("--out", type=Path, help="write the full per-case report as JSON")
 
     sub.add_parser("status", help="index size and settings")
@@ -129,7 +130,13 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
         elif args.command == "eval":
+            if not 1 <= args.k <= 50:
+                raise ValueError("eval -k must be between 1 and 50")
+            if args.min_hit_rate is not None and not 0 <= args.min_hit_rate <= 1:
+                raise ValueError("--min-hit-rate must be between 0 and 1")
             cases = load_dataset(args.dataset)
+            if not cases and args.min_hit_rate is not None:
+                raise ValueError("cannot enforce a hit-rate gate on an empty dataset")
             if not cases:
                 print("The dataset has no cases yet. Add questions once the knowledge folder has documents.")
                 return 0
@@ -138,6 +145,10 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(eval_report["summary"], indent=2))
             if args.out:
                 args.out.write_text(json.dumps(eval_report, indent=2), encoding="utf-8")
+            hit_rate = eval_report["summary"][f"hit@{args.k}"]
+            if args.min_hit_rate is not None and (hit_rate is None or hit_rate < args.min_hit_rate):
+                print(f"hit@{args.k} gate failed: {hit_rate} < {args.min_hit_rate}", file=sys.stderr)
+                return 1
         elif args.command == "serve":
             from .mcp_server import build_server
 

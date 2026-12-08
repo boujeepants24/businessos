@@ -311,4 +311,18 @@ test("message events are validated", () => {
   assert.strictEqual(post({ type: "message", phone: "+447700900111", text: "" }).ok, false);
 });
 
+test("monthly report uses local calendar boundaries across daylight saving time", () => {
+  // In London June starts at 23:00 UTC on 31 May. Only May's enquiry belongs in this report.
+  at("2028-05-31T22:59:00Z");
+  assert(post({ source: "chat", ref: "MONTH-1", name: "End of May", phone: "07700900431", area: "Leeds", service: "Boiler repair" }).ok);
+  at("2028-05-31T23:00:00Z");
+  assert(post({ source: "chat", ref: "MONTH-2", name: "Start of June", phone: "07700900432", area: "Leeds", service: "Boiler repair" }).ok);
+  at("2028-06-01T08:00:00Z");
+  const before = mail.length;
+  G.runAutomations();
+  const report = mail.slice(before).find(m => /May 2028 summary/.test(m.subject));
+  assert(report);
+  assert(/Enquiries handled: 1\b/.test(report.body), report.body);
+});
+
 console.log(`\n${passed} passed`);

@@ -40,8 +40,13 @@ function maybeSendReports_(now) {
   const hour = Number(Utilities.formatDate(now, CONFIG.timing.timezone, "H"));
   if (day !== 1 || hour < 8 || props.getProperty("LAST_MONTHLY") === month) return;
 
-  const to = new Date(now.getFullYear(), now.getMonth(), 1);
-  const from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  // Construct both boundaries at midnight in the business timezone. Native Date constructors
+  // otherwise use the script runtime timezone and can drop or mislabel jobs near month-end.
+  const tz = CONFIG.timing.timezone;
+  const [year, currentMonth] = month.split("-").map(Number);
+  const previous = currentMonth === 1 ? `${year - 1}-12` : `${year}-${String(currentMonth - 1).padStart(2, "0")}`;
+  const to = Utilities.parseDate(`${month}-01 00:00`, tz, "yyyy-MM-dd HH:mm");
+  const from = Utilities.parseDate(`${previous}-01 00:00`, tz, "yyyy-MM-dd HH:mm");
   sendMonthlyReport_(from, to);
   props.setProperty("LAST_MONTHLY", month);
 }

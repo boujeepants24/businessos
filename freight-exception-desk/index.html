@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freight Exception Desk · Varaxbound</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--surface:#19252e;--line:#34434d;--text:#f2f6f7;--muted:#aec1cc;--mint:#a4f2d2;--amber:#ffd09c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:30px 24px 48px}header{border-bottom:1px solid var(--line);padding:4px 0 25px}h1{font-size:clamp(32px,6vw,57px);line-height:1;margin:12px 0;letter-spacing:-.05em}h2{font-size:19px;margin:0 0 8px}p{margin:6px 0 12px}.sub,.muted{color:var(--muted)}.eyebrow,.label{font:700 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mint)}.tag{padding:5px 9px;border:1px solid var(--line);border-radius:4px;color:var(--muted);float:right}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.stat,.panel{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:18px}.stat strong{display:block;font:700 29px ui-monospace,monospace}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{margin-top:14px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}button{font:inherit;font-weight:650;color:var(--text);background:#263843;border:1px solid #465d68;padding:8px 12px;border-radius:6px;cursor:pointer}button:hover:not(:disabled){border-color:var(--mint)}button.primary{background:var(--mint);color:#10251e;border-color:transparent}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}textarea{display:block;width:100%;min-height:102px;background:var(--bg);border:1px solid #526673;color:var(--text);border-radius:6px;padding:11px;font:14px/1.5 ui-monospace,monospace;resize:vertical;margin:5px 0 12px}blockquote{margin:10px 0;padding:10px 13px;border-left:3px solid var(--mint);background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}.facts{display:flex;flex-wrap:wrap;gap:8px 15px;font-size:13px}.status{display:inline-block;font-weight:750;color:var(--mint)}.warn{color:var(--amber)}#log{padding:0;list-style:none;margin:0}#log li{border-top:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}#log time{display:inline-block;min-width:78px;color:var(--muted);font:12px ui-monospace,monospace}summary{cursor:pointer;font-weight:700}footer{padding-top:16px;color:var(--muted);font-size:13px}@media(max-width:700px){main{padding:20px 14px}.grid{grid-template-columns:1fr}.stat{padding:10px}.stat strong{font-size:23px}.tag{float:none;display:inline-block;margin-bottom:10px}.stats{gap:6px}}
+</style></head><body><main>
+<header><span class="tag">Sandbox · synthetic shipment data</span><div class="eyebrow">Varaxbound / Operations Lab</div><h1>Freight Exception Desk</h1><p class="sub">Turn raw driver texts into a reviewable customer update, without guessing an ETA or sending a duplicate.</p></header>
+<section class="stats" aria-label="Session totals"><div class="stat"><strong id="count">0</strong>Unique texts</div><div class="stat"><strong id="holds">0</strong>Held for review</div><div class="stat"><strong id="approvals">0</strong>Approvals logged</div></section>
+<div class="grid"><section class="panel"><span class="label">01 / Intake</span><h2>Driver message</h2><p class="muted">Load VB-2048 · Reno → Sacramento</p><div class="chips"><button type="button" data-example="delay">Confirmed delay</button><button type="button" data-example="unknown">Missing ETA</button><button type="button" data-example="conflict">Conflicting ETAs</button></div><form id="form"><label for="input">Paste a text or load an example</label><textarea id="input" required maxlength="1000" spellcheck="false"></textarea><button class="primary" type="submit">Triage message</button> <button id="replay" type="button" disabled>Replay last text</button></form></section>
+<section class="panel"><span class="label">02 / Review</span><h2>Dispatcher decision</h2><div id="review" aria-live="polite"><p class="muted">Triage the preloaded text to see the source, decision and customer draft.</p></div><button id="approve" type="button" disabled>Approve draft</button></section></div>
+<section class="panel full"><span class="label">03 / Audit</span><h2>Session history</h2><ul id="log"><li class="muted">No events yet.</li></ul></section>
+<details class="panel full"><summary>How to demo it and what to build next</summary><p>Run Confirmed delay → approve → replay. Then try Missing ETA and Conflicting ETAs. The draft should be blocked on both, and replay should not create a second approval.</p><p>This offline prototype uses transparent JavaScript rules, one sample load and in-memory state. Refresh resets the session; nothing is sent. It is not a deployed freight integration or a live AI agent.</p><p>Next milestone: connect one simulated inbound webhook, store event IDs and decisions in a database, then add a model that extracts fields with source quotes. Keep validation and the send gate in code. Use sanitized data and record exactly what your coding agents did, what you reviewed, and a real bug you fixed.</p></details>
+<footer>Portfolio prototype · No live carrier, customer or messaging connections</footer></main>
+<script>
+'use strict';
+const examples={
+delay:'VB-2048: Stuck at the dock, running late. Confirmed ETA 16:30 PT.',
+unknown:'VB-2048: Running late. Still at the dock; no ETA yet.',
+conflict:'VB-2048: Running late. Dispatch says ETA 16:30 PT. Driver says ETA 18:00 PT.'
+};
+const norm=s=>s.toLowerCase().trim().replace(/\s+/g,' ');
+function assess(raw){
+ const ids=[...new Set((raw.match(/\bVB-\d+\b/gi)||[]).map(x=>x.toUpperCase()))];
+ const hits=[...raw.matchAll(/\bETA\s*[:=]?\s*((?:[01]\d|2[0-3]):[0-5]\d)\s+(PT|ET|CT|MT|UTC)\b/gi)];
+ const times=[...new Set(hits.map(m=>m[1]+' '+m[2].toUpperCase()))];
+ if(ids.length!==1||ids[0]!=='VB-2048')return {code:'hold',reason:'Missing, unknown or conflicting load ID.'};
+ if(!/\b(late|delay(?:ed)?|stuck)\b/i.test(raw))return {code:'hold',reason:'No supported delay signal. Ask dispatch to review.'};
+ if(times.length>1)return {code:'hold',reason:'Conflicting ETAs: '+times.join(' vs. ')+'.',evidence:hits.map(x=>x[0]).join(' · ')};
+ if(times.length!==1||!/\bconfirmed\s+ETA\s*[:=]?\s*(?:[01]\d|2[0-3]):[0-5]\d\s+(?:PT|ET|CT|MT|UTC)\b/i.test(raw)||/\b(?:not\s+confirmed|unconfirmed|tentative|maybe|no ETA|not sure|not a delay|not late|no delays?)\b|\?/i.test(raw))return {code:'hold',reason:'No confirmed ETA with timezone. Ask dispatch to confirm.'};
+ return {code:'ready',reason:'Delay and confirmed ETA found in the source.',evidence:hits[0][0],draft:'Shipment VB-2048 is delayed. Our current estimated arrival is '+times[0]+'.'};
+}
+const state={seen:new Map(),selected:null,last:null,log:[],holds:0,approvals:0};
+function ingest(s, raw){
+ const key=norm(raw);if(!key)return null;
+ s.last=raw;
+ if(s.seen.has(key)){s.selected=s.seen.get(key);return 'duplicate';}
+ const entry={raw,...assess(raw),approved:false};s.seen.set(key,entry);s.selected=entry;
+ if(entry.code==='hold')s.holds++;
+ return entry.code;
+}
+function approve(s){if(!s.selected||s.selected.code!=='ready'||s.selected.approved)return false;s.selected.approved=true;s.approvals++;return true;}
+if(typeof document!=='undefined'){
+ const get=id=>document.getElementById(id);
+ const append=(parent,tag,value,className)=>{const el=document.createElement(tag);el.textContent=value;if(className)el.className=className;parent.append(el);return el;};
+ const audit=message=>state.log.unshift({message,time:new Date().toISOString().slice(11,19)+'Z'});
+ function render(duplicate){
+  get('count').textContent=state.seen.size;get('holds').textContent=state.holds;get('approvals').textContent=state.approvals;get('replay').disabled=!state.last;
+  const e=state.selected;if(!e)return;
+  const box=get('review');box.replaceChildren();
+  if(duplicate)append(box,'p','Duplicate ignored. Showing the original decision.','warn');
+  append(box,'p',e.approved?'Approved · not sent':e.code==='ready'?'Ready for approval':'Held for review',e.code==='hold'?'status warn':'status');
+  append(box,'p',e.reason,'muted');
+  append(box,'div','Original driver message','label');append(box,'blockquote',e.raw);
+  if(e.evidence)append(box,'p','Evidence: '+e.evidence,'muted');
+  if(e.draft){append(box,'div','Customer draft','label');append(box,'blockquote',e.draft);}
+  get('approve').disabled=e.code!=='ready'||e.approved;
+  const log=get('log');log.replaceChildren();
+  for(const row of state.log){const item=append(log,'li','');append(item,'time',row.time);append(item,'span',row.message);}
+ }
+ function run(raw){const result=ingest(state,raw);if(!result)return;audit(result==='duplicate'?'Duplicate ignored; no new record or draft.':result==='ready'?'Reviewed: a customer draft is ready.':'Held: '+state.selected.reason);render(result==='duplicate');}
+ get('input').value=examples.delay;
+ document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{get('input').value=examples[b.dataset.example];get('input').focus();});
+ get('form').onsubmit=e=>{e.preventDefault();run(get('input').value);};
+ get('replay').onclick=()=>run(state.last);
+ get('approve').onclick=()=>{if(approve(state)){audit('Dispatcher approved the draft. No message was sent.');render(false);}};
+}
+</script></body></html>

@@ -151,6 +151,32 @@ domainrag eval evals/dataset.jsonl                 # retrieval: hit@k, MRR (free
 domainrag eval evals/dataset.jsonl --answers --out report.json   # also grades Claude's answers (costs money)
 ```
 
+### Reproduce the offline benchmark
+
+The checked-in [Northfield evaluation dataset](evals/dataset.northfield.jsonl) has 34 synthetic cases: 24 with known sources, 5 unrelated questions, and 5 questions that sound relevant but aren't answered by the documents. The corpus is in `tests/fixtures/corpus`. Testing uses the deterministic hash embedder and no Claude calls.
+
+From `domain-rag` after installation (macOS/Linux shell):
+
+```sh
+export DOMAINRAG_DOCS_DIR="$PWD/tests/fixtures/corpus"
+export DOMAINRAG_DB="$(mktemp -d)/index.db"
+export DOMAINRAG_EMBEDDER=hash DOMAINRAG_CHUNK_SIZE=400 DOMAINRAG_CHUNK_OVERLAP=80
+domainrag ingest
+domainrag eval evals/dataset.northfield.jsonl -k 3 --min-hit-rate 0.95 --out report.json
+```
+
+| First local run | Result |
+| --- | --- |
+| Correct source in the top 3 | 24 / 24 |
+| Mean reciprocal rank | 0.979 |
+| Unanswerable questions returning no context | 7 / 10 |
+| Retrieval latency | 0.47 ms p50 / 0.59 ms p95 on this 8-chunk index |
+
+One deliberately misleading document ranked first for a warranty question, ahead of the correct source. Three unanswerable questions still returned context. These are visible failure cases, not evidence Claude answered correctly or refused incorrectly. The latency is local retrieval only, not production or model latency. The offline run made no model calls; use `--answers` separately with a configured key to measure actual answers, citations, latency and estimated cost.
+
+The regression tests run in the existing CI suite. A failing `--min-hit-rate` exits non-zero and still writes the JSON report for debugging.
+
+
 | Metric | Meaning |
 |---|---|
 | `hit@k` | Share of answerable questions with a correct source in the top k |
@@ -163,7 +189,7 @@ domainrag eval evals/dataset.jsonl --answers --out report.json   # also grades C
 ## Development
 
 ```bash
-pytest -q            # 55 tests: loading, chunking, index, retrieval, answering, MCP tools, HTTP API, evals
+pytest -q            # Tests: loading, chunking, index, retrieval, answering, MCP tools, HTTP API, evals
 ruff check src tests && ruff format --check src tests
 mypy src
 ```
@@ -182,7 +208,7 @@ The tests run offline. They use a small fictional corpus in `tests/fixtures/corp
 ## Roadmap
 
 - [ ] Choose the subject and load its documents
-- [ ] Write 30+ eval questions (including out-of-scope ones) and record baseline hit@k and MRR
+- [x] Write 30+ eval questions (including out-of-scope ones) and record baseline hit@k and MRR
 - [ ] Voyage embeddings and a re-ranking step, measured against that baseline
 - [ ] Streamable HTTP transport with auth, for remote MCP clients
 - [x] Integrate into BusinessOS as its knowledge layer (chat widget answers from each client's own documents)
