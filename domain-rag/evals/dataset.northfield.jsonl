@@ -1,0 +1,34 @@
+{"id": "q01", "category": "error-code", "question": "Meaning of error code F28?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["five times"]}
+{"id": "q02", "category": "error-code", "question": "What does F22 low pressure indicate?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["0.5 bar"]}
+{"id": "q03", "category": "error-code", "question": "How many times did the C30 try to light before F28?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["five times"]}
+{"id": "q04", "category": "error-code", "question": "What gauge reading should I aim for when topping up F22?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["1.0", "1.5"]}
+{"id": "q05", "category": "error-code", "question": "What should I do when F28 returns after resetting?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["engineer"]}
+{"id": "q06", "category": "error-code", "question": "What should I close after using the filling loop?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["loop"]}
+{"id": "q07", "category": "boiler-service", "question": "What is included in the annual service?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["flue gas analysis"]}
+{"id": "q08", "category": "boiler-service", "question": "Does the annual service look at the condensate trap?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["condensate trap"]}
+{"id": "q09", "category": "boiler-service", "question": "Is the expansion vessel pressure tested during the annual service?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["pressure test"]}
+{"id": "q10", "category": "boiler-service", "question": "How often should a Gas Safe engineer service the boiler?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["12 months"]}
+{"id": "q11", "category": "boiler-service", "question": "Where do I check the gas supply if the boiler shows F28?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["meter"]}
+{"id": "q12", "category": "boiler-service", "question": "Should I keep resetting a boiler that repeatedly shows F28?", "expected_sources": ["heating-guide.md"], "answerable": true, "must_include": ["engineer"]}
+{"id": "q13", "category": "warranty", "question": "How long is the C30 warranty?", "expected_sources": ["warranty.txt"], "answerable": true, "must_include": ["7 year"]}
+{"id": "q14", "category": "warranty", "question": "When does the parts and labour warranty begin?", "expected_sources": ["warranty.txt"], "answerable": true, "must_include": ["installation date"]}
+{"id": "q15", "category": "warranty", "question": "Does the warranty cover both parts and labour?", "expected_sources": ["warranty.txt"], "answerable": true, "must_include": ["parts and labour"]}
+{"id": "q16", "category": "warranty", "question": "Where should annual service for the warranty be recorded?", "expected_sources": ["warranty.txt"], "answerable": true, "must_include": ["service log"]}
+{"id": "q17", "category": "warranty", "question": "Does the warranty cover damage from frozen condensate pipes?", "expected_sources": ["warranty.txt"], "answerable": true, "must_include": ["does not cover"]}
+{"id": "q18", "category": "warranty", "question": "Does the warranty cover hard-water scale without a scale reducer?", "expected_sources": ["warranty.txt"], "answerable": true, "must_include": ["does not cover"]}
+{"id": "q19", "category": "warranty", "question": "Is the C30 warranty really 50 years?", "expected_sources": ["warranty.txt"], "answerable": true, "must_include": ["7 year"]}
+{"id": "q20", "category": "faq", "question": "Why is a radiator cold at the top?", "expected_sources": ["faq.html"], "answerable": true, "must_include": ["trapped air"]}
+{"id": "q21", "category": "faq", "question": "How do I bleed a radiator with trapped air?", "expected_sources": ["faq.html"], "answerable": true, "must_include": ["radiator key"]}
+{"id": "q22", "category": "faq", "question": "What should I check after bleeding my radiator?", "expected_sources": ["faq.html"], "answerable": true, "must_include": ["pressure"]}
+{"id": "q23", "category": "faq", "question": "How do I pair the wireless thermostat?", "expected_sources": ["faq.html"], "answerable": true, "must_include": ["pairing button"]}
+{"id": "q24", "category": "faq", "question": "How long do I hold the pairing button for the wireless thermostat?", "expected_sources": ["faq.html"], "answerable": true, "must_include": ["3 seconds"]}
+{"id": "q25", "category": "unrelated", "question": "What is the capital of France?", "answerable": false}
+{"id": "q26", "category": "unrelated", "question": "How do I register a trademark?", "answerable": false}
+{"id": "q27", "category": "unrelated", "question": "What are the rules for a tennis tiebreak?", "answerable": false}
+{"id": "q28", "category": "unrelated", "question": "How do I change my mobile broadband plan?", "answerable": false}
+{"id": "q29", "category": "unrelated", "question": "Summarize Hamlet in two sentences.", "answerable": false}
+{"id": "q30", "category": "near-miss", "question": "How much does a Northfield C30 annual service cost?", "answerable": false}
+{"id": "q31", "category": "near-miss", "question": "What pressure should the Northfield C30 expansion vessel be charged to?", "answerable": false}
+{"id": "q32", "category": "near-miss", "question": "What number do I call to make a Northfield warranty claim?", "answerable": false}
+{"id": "q33", "category": "near-miss", "question": "Which replacement thermostat batteries does the C30 need?", "answerable": false}
+{"id": "q34", "category": "near-miss", "question": "Does the warranty transfer when a house is sold?", "answerable": false}

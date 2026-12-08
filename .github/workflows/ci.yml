@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Ops Engine lifecycle tests
         run: node ops-engine/test/run.js
+      - name: Freight Exception Desk interface tests
+        run: node --test freight-exception-desk/index.test.cjs
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
